@@ -1,27 +1,42 @@
-﻿# Backend — Distribuidora de Gas El Volcán
+# Backend — Distribuidora de Gas El Volcán
 
 API REST con Java 21, Spring Boot 4.1, Spring Security, JPA, H2 y Swagger/OpenAPI. Este directorio es un proyecto Maven independiente con `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/wrapper/` y `src/`.
 
+Repositorio: <https://github.com/BenjaminJ-dev/ElVolcan-Backend>.
+
 ## Inicio local
 
-Se requiere JDK 21. El primer uso del Maven Wrapper descarga Maven y dependencias. Desde esta raíz, en PowerShell:
+Se requiere JDK 21. El primer uso del Maven Wrapper descarga Maven y dependencias.
+
+### Desde IntelliJ IDEA
+
+1. Abra la carpeta del backend como proyecto Maven y espere a que termine la importación.
+2. Verifique que el SDK del proyecto sea un JDK 21 (*File → Project Structure → Project*).
+3. Antes de iniciar en un equipo nuevo, o si se borró `data/`, abra *Run → Edit Configurations*, seleccione `ElVolcanApplication`, pulse *Modify options*, active *Environment variables* y escriba, en una sola línea:
+
+   ```
+   BOOTSTRAP_ADMIN_PASSWORD=<clave-admin>;BOOTSTRAP_OPERADOR_PASSWORD=<clave-operador>
+   ```
+
+   Deje desmarcada la opción *Store as project file*, para que las claves queden solo en el equipo y no en el repositorio.
+4. Ejecute `ElVolcanApplication` con **Run**. El backend está listo cuando la consola muestra `Started ElVolcanApplication`.
+
+### Desde la terminal
+
+Desde esta raíz, en PowerShell:
 
 ```powershell
-$env:JAVA_HOME='C:/ejemplo/jdk-21'
-$env:JWT_SECRET='valor-ficticio-reemplazar-por-clave-aleatoria-segura'
-$env:BOOTSTRAP_ADMIN_PASSWORD='ejemplo-cambiar-admin'
-$env:BOOTSTRAP_OPERADOR_PASSWORD='ejemplo-cambiar-operador'
+$env:JAVA_HOME='C:/ruta/a/jdk-21'
+$env:BOOTSTRAP_ADMIN_PASSWORD='<clave-admin>'
+$env:BOOTSTRAP_OPERADOR_PASSWORD='<clave-operador>'
 ./mvnw.cmd spring-boot:run
 ```
 
-Sí, esa es. Ahora haz clic en Modify options (arriba a la derecha, en azul) y marca Environment variables.
+### Variables de entorno
 
-Aparecerá un campo nuevo debajo, con el nombre Environment variables. Pega ahí:
-
-BOOTSTRAP_ADMIN_PASSWORD=admin123
-BOOTSTRAP_OPERADOR_PASSWORD=operador123
-
-Genere una clave propia de al menos 32 bytes, por ejemplo con `python -c "import secrets; print(secrets.token_urlsafe(48))"`, y asígnela solo en su entorno. Los valores de arriba son ficticios. Las variables bootstrap son opcionales. `DatosIniciales` crea `admin` y `operador` si no existen; cada clave necesita al menos seis caracteres. Si la cuenta ya existe, el arranque no cambia su contraseña, rol ni estado. Una cuenta administradora también puede crear cuentas internas desde Usuarios.
+- `JWT_SECRET` es opcional. Si no se define, el backend genera una clave aleatoria de firma en cada arranque; por eso cada reinicio invalida los access token emitidos antes, y los refresh token, que están en la base, permiten renovar la sesión. Para conservar los access token entre reinicios, o en un despliegue real, defina una clave propia de al menos 32 bytes, por ejemplo con `python -c "import secrets; print(secrets.token_urlsafe(48))"`, y asígnela solo en su entorno.
+- `BOOTSTRAP_ADMIN_PASSWORD` y `BOOTSTRAP_OPERADOR_PASSWORD` son opcionales. `DatosIniciales` crea `admin` y `operador` si no existen y su variable está definida; cada clave necesita al menos seis caracteres. Si la cuenta ya existe, el arranque no cambia su contraseña, rol ni estado, por lo que después de la primera ejecución no hace falta volver a definirlas. Una cuenta administradora también puede crear cuentas internas desde Usuarios.
+- Los valores `<clave-admin>` y `<clave-operador>` son marcadores: no escriba claves reales en el repositorio ni en este documento.
 
 ## Base y persistencia
 
@@ -58,7 +73,6 @@ El access JWT HS256 dura 15 minutos. El refresh dura siete días, se almacena co
 python verificar_persistencia.py
 ```
 
-La segunda prueba requiere Python y el JAR generado; usa H2 temporal. No publique secretos, tokens, bases H2 con datos personales, `data/`, logs ni `target/`.
-
+`BackendTest` usa su propia clave JWT y no crea cuentas iniciales, por lo que no depende de las variables de entorno del equipo. La segunda prueba requiere Python y el JAR generado; usa H2 temporal. No publique secretos, tokens, bases H2 con datos personales, `data/`, logs ni `target/`.
 
 Documentos del examen: [manual de usuario](docs/Manual_Usuario.md), [integración](docs/Documento_Integracion.md) y [guía de defensa](docs/Guia_Defensa_Examen.md).
